@@ -1,0 +1,245 @@
+/* Online consultation page. */
+
+.cons-hero {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.5rem);
+  background: linear-gradient(170deg, var(--red-tint), var(--paper) 72%);
+}
+
+.cons-hero-in {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+@media (max-width: 860px) {
+  .cons-hero-in {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cons-h1 {
+  font-size: var(--step-4);
+  letter-spacing: -0.03em;
+}
+
+.cons-h1 em {
+  font-style: italic;
+  color: var(--red);
+  font-variation-settings: 'SOFT' 40, 'WONK' 1;
+}
+
+.cons-lede {
+  margin-top: 1.4rem;
+}
+
+.cons-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.cons-figure {
+  justify-self: center;
+  width: min(100%, 330px);
+}
+
+.cons-figure img {
+  width: 100%;
+  filter: drop-shadow(0 26px 40px rgb(28 25 23 / 0.22));
+}
+
+@media (max-width: 860px) {
+  .cons-figure {
+    width: min(58%, 270px);
+  }
+}
+
+.cons-h2 {
+  font-size: var(--step-3);
+  max-width: 20ch;
+}
+
+/* ── Steps: a vertical rail with numbered stops ──────────────────────── */
+
+.cons-steps {
+  list-style: none;
+  margin: 2.8rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  max-width: 760px;
+}
+
+.cons-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  padding: 1.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+
+.cons-step:first-child {
+  border-top: 1px solid var(--rule);
+}
+
+.cons-step-n {
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  font-weight: 600;
+  color: var(--red);
+  opacity: 0.35;
+  line-height: 1;
+  min-width: 2.4ch;
+}
+
+.cons-step h3 {
+  font-family: var(--sans);
+  font-size: var(--step-1);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cons-step p {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin-top: 0.4rem;
+  line-height: 1.65;
+  max-width: 54ch;
+}
+
+/* ── Fees ────────────────────────────────────────────────────────────── */
+
+.cons-fees {
+  margin-top: 3rem;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 1.9rem 1.8rem;
+  max-width: 760px;
+}
+
+.cons-fees h3 {
+  font-size: var(--step-1);
+  margin-bottom: 1.3rem;
+}
+
+.cons-fees dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1.3rem;
+  margin: 0;
+}
+
+.cons-fees dt {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.cons-fees dd {
+  margin: 0.4rem 0 0;
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.cons-fees-note {
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  line-height: 1.6;
+}
+
+/* ── Suitable-for tags ───────────────────────────────────────────────── */
+
+.cons-what {
+  background: var(--paper-warm);
+}
+
+.cons-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin: 2.6rem 0 0;
+  padding: 0;
+}
+
+.cons-tags li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink-soft);
+  transition: border-color 0.22s, color 0.22s, transform 0.22s;
+}
+
+.cons-tags li:hover {
+  border-color: var(--red);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.cons-tags svg {
+  color: var(--red-text);
+  flex: none;
+}
+
+/* Emergency note — deliberately high-contrast; this one must not be skimmed. */
+.cons-warn {
+  margin-top: 2.6rem;
+  padding: 1.3rem 1.5rem;
+  background: #fff;
+  border-left: 4px solid var(--red);
+  border-radius: 0 12px 12px 0;
+  font-size: var(--step--1);
+  line-height: 1.7;
+  color: var(--ink-soft);
+  max-width: 72ch;
+}
+
+.cons-warn strong {
+  color: var(--ink);
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: var(--step-0);
+}
+
+.cons-faqs {
+  margin-top: 2.4rem;
+}
+
+/* ── Closing CTA ─────────────────────────────────────────────────────── */
+
+.cons-final {
+  margin-top: 3.4rem;
+  text-align: center;
+  padding: clamp(2.2rem, 5vw, 3.4rem) 1.5rem;
+  background: var(--blue-deep);
+  color: #fff;
+  border-radius: 20px;
+}
+
+.cons-final h2, .cons-final .lede {
+  font-size: var(--step-3);
+  color: #fff;
+  max-width: none;
+}
+
+.cons-final p {
+  color: rgb(255 255 255 / 0.72);
+  margin: 0.9rem auto 1.9rem;
+  max-width: 44ch;
+}

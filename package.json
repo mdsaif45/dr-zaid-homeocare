@@ -6,6 +6,7 @@
   "packageManager": "pnpm@9.15.4",
   "workspaces": [
     "client",
+    "site",
     "server"
   ],
   "scripts": {
@@ -14,7 +15,9 @@
     "dev:server": "pnpm --filter server dev",
     "build": "pnpm --filter client build && pnpm --filter server build",
     "start": "pnpm --filter server start",
-    "install:all": "pnpm install"
+    "install:all": "pnpm install",
+    "dev:site": "pnpm --filter dr-zaid-site dev",
+    "build:site": "pnpm --filter dr-zaid-site build"
   },
   "keywords": [
     "homeopathy",

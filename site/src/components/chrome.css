@@ -1,0 +1,254 @@
+/* Header and footer. */
+
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
+  border-bottom: 1px solid transparent;
+  /* Opaque once scrolled (.is-solid). Content passing underneath — the dark
+     blue consult panel especially — must not show through the gap above a
+     section heading, so the solid state is a real background, not a tint. */
+  background: transparent;
+}
+
+.hdr.is-solid {
+  background: rgb(250 247 242 / 0.86);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom-color: var(--rule);
+}
+
+.hdr-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.85rem;
+}
+
+.hdr-logo {
+  text-decoration: none;
+  flex: none;
+}
+
+.hdr-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 2.1rem);
+}
+
+.hdr-link {
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-decoration: none;
+  position: relative;
+  padding-block: 0.3rem;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.hdr-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--red);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hdr-link:hover {
+  color: var(--ink);
+}
+
+.hdr-link:hover::after,
+.hdr-link.is-active::after {
+  scale: 1 1;
+}
+
+.hdr-link.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hdr-cta {
+  padding: 0.6rem 1.15rem;
+  font-size: var(--step--1);
+}
+
+.hdr-burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  flex: none;
+}
+
+/* Three bars drawn from one element: the bar itself plus its two pseudos. */
+.hdr-burger span,
+.hdr-burger span::before,
+.hdr-burger span::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  width: 24px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+}
+
+.hdr-burger span {
+  top: 20px;
+}
+
+.hdr-burger span::before {
+  top: -7px;
+  left: 0;
+}
+
+.hdr-burger span::after {
+  top: 7px;
+  left: 0;
+}
+
+.hdr-burger span.is-x {
+  transform: rotate(45deg);
+}
+
+.hdr-burger span.is-x::before {
+  transform: translateY(7px) rotate(-90deg);
+}
+
+.hdr-burger span.is-x::after {
+  opacity: 0;
+}
+
+@media (max-width: 800px) {
+  .hdr-burger {
+    display: block;
+  }
+
+  .hdr-nav {
+    position: fixed;
+    inset: 0;
+    background: var(--paper);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    font-size: var(--step-2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s;
+  }
+
+  .hdr-nav.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .hdr-link {
+    font-size: var(--step-2);
+    font-family: var(--serif);
+  }
+
+  .hdr-cta {
+    font-size: var(--step-0);
+    padding: 0.9rem 1.7rem;
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.ftr {
+  background: var(--ink);
+  color: var(--paper-deep);
+  padding-block: clamp(3rem, 7vw, 5rem) 2rem;
+}
+
+.ftr-top {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1.2fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+@media (max-width: 760px) {
+  .ftr-top {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+}
+
+.ftr-name {
+  font-family: var(--serif);
+  font-size: var(--step-1);
+  color: #fff;
+  margin-top: 0.9rem;
+}
+
+.ftr-sub {
+  font-size: var(--step--1);
+  color: var(--paper-deep);
+  opacity: 0.72;
+  margin-top: 0.3rem;
+}
+
+.ftr-reg {
+  font-size: var(--step--1);
+  opacity: 0.5;
+  margin-top: 0.7rem;
+}
+
+.ftr-h {
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.55;
+  margin: 0 0 1rem;
+}
+
+.ftr-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+
+.ftr-a {
+  color: var(--paper-deep);
+  text-decoration: none;
+  font-size: var(--step--1);
+  opacity: 0.82;
+  transition: opacity 0.18s, transform 0.18s;
+}
+
+.ftr-a:hover {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.ftr-disclaimer {
+  font-size: 0.8rem;
+  line-height: 1.6;
+  opacity: 0.55;
+  margin-top: 2rem;
+  max-width: 78ch;
+}
+
+.ftr-legal {
+  font-size: 0.8rem;
+  opacity: 0.45;
+  margin-top: 1.4rem;
+}

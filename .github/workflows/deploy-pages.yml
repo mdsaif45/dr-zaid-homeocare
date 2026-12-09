@@ -1,13 +1,13 @@
-name: Deploy landing page to GitHub Pages
+name: Deploy public site to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'client/**'
+      - 'site/**'
       - '.github/workflows/deploy-pages.yml'
-      - 'package.json'
-      - 'package-lock.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   workflow_dispatch:
 
 # Allow the deploy job to publish to Pages via OIDC.
@@ -27,36 +27,46 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
+          cache: pnpm
 
-      # The root package.json declares client/server workspaces; the server
-      # install is irrelevant here but `npm ci` needs the whole lockfile tree.
-      - name: Install dependencies
-        run: npm ci
+      # The public site is its own workspace package with no server or API
+      # dependencies, so only it is installed here.
+      - name: Install site dependencies
+        run: pnpm install --filter dr-zaid-site --frozen-lockfile
 
       # Pages serves this project at /<repo>/, so assets need that prefix.
       # Passing it here keeps the build correct if the repo is ever renamed;
-      # vite.landing.config.ts falls back to '/dr-zaid-homeocare/' when unset.
+      # site/vite.config.ts falls back to '/dr-zaid-homeocare/' when unset.
       # The value must start and end with a slash.
-      - name: Build landing page
-        run: npm run build:landing
+      - name: Build site
+        run: pnpm --filter dr-zaid-site build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
 
-      - name: Verify asset paths are prefixed for the Pages subpath
+      # Pages runs Jekyll unless told not to, which would drop Vite's
+      # /assets/_* filenames.
+      - name: Add .nojekyll
+        run: touch site/dist/.nojekyll
+
+      - name: Verify the bundle looks right before publishing
         run: |
-          grep -q 'src="/${{ github.event.repository.name }}/assets/' client/dist-landing/index.html
-          test -f client/dist-landing/.nojekyll
-          echo "Landing bundle looks correct."
+          grep -q 'src="/${{ github.event.repository.name }}/assets/' site/dist/index.html
+          test -f site/dist/.nojekyll
+          test -f site/dist/img/doctor-clinic-760.webp
+          echo "Site bundle looks correct."
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: client/dist-landing
+          path: site/dist
 
   deploy:
     needs: build

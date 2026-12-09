@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
-import Home from './pages/public/Home';
-import Consultant from './pages/public/Consultant';
 import Login from './pages/dashboard/Login';
 import Dashboard from './pages/dashboard/Dashboard';
 import PatientList from './pages/dashboard/PatientList';
@@ -23,9 +21,9 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes */}
-        <Route path="/" element={<Home />} />
-        <Route path="/consultant" element={<Consultant />} />
+        {/* The public marketing site is a separate app (see /site); this bundle
+           is the clinic-facing tool only, so / lands on the dashboard. */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/login" element={<Login />} />
 
         {/* Protected Dashboard Routes — all share DashboardLayout */}
@@ -102,7 +100,7 @@ function App() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
