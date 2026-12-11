@@ -13,45 +13,50 @@ static files.
 | ---------- | -------------------------------------------------------------- |
 | `/`        | Landing — hero, conditions, online consult, FAQ, chambers       |
 | `/profile` | The doctor — credentials, approach, where to find him           |
-| `/consult` | Online consultation — how it works, fees, what it can cover     |
+| `/consult` | Online consultation — how it works, what it can cover           |
 
 Routing uses `HashRouter`. GitHub Pages serves static files with no rewrite
 rule, so a deep link like `/profile` would 404 on reload; the hash keeps
 routing client-side.
 
-## Before launch — fill in the unknowns
+## Languages
 
-Four facts are not yet known and are rendered as **visible amber placeholders**
-rather than guessed. All four live in one file, [`src/data/clinic.ts`](src/data/clinic.ts):
+Every page is available in English and Bengali, switched from the header
+(beside the menu on phones). The choice is remembered in `localStorage`
+(`dz-lang`); a first visit picks Bengali if the browser asks for it.
 
-- `doctor.registrationNo` — state council registration number
-- `fees.chamber`, `fees.online`, `fees.followUp` — consultation fees
-- `chambers[].hours` — days and opening hours for both chambers
-- the Akra chamber's full street address, if more precise than the signboard
+- One-off labels: [`src/i18n/strings.ts`](src/i18n/strings.ts)
+- Conditions, steps and FAQs: [`src/i18n/content.ts`](src/i18n/content.ts)
+- Clinic facts (addresses, hours): [`src/data/clinic.ts`](src/data/clinic.ts)
 
-Replace each `TODO(...)` call with the real string. Nothing else needs editing;
-the placeholder styling disappears automatically once a value is no longer
-wrapped in brackets (see `isPlaceholder`).
+Every entry needs both `en` and `bn`, so a missing translation is a type
+error, not English text in the middle of a Bengali page. Bengali copy uses
+Bengali numerals. **Have a native speaker proofread the Bengali before
+relying on it** — it was translated from the approved English draft.
 
 ## Content
 
-Site copy lives in [`src/data/content.ts`](src/data/content.ts). The wording
-came from the static draft the clinic approved (`dr_zaids_homeo_care (4).html`)
-— the *content* was signed off, the visual design of that draft was not.
+English wording comes from the static draft the clinic approved
+(`dr_zaids_homeo_care (4).html`) — the *content* was signed off, the visual
+design of that draft was not. Chamber hours come from the practice's Google
+Business listings. Fees and the registration number are intentionally not
+shown; fees are confirmed on WhatsApp when booking.
 
 ## Design
 
-The palette and logo are taken from the physical clinic signboard (red cross,
-blue field, white) so the site and the board outside the chamber read as the
-same practice. The ECG trace that runs across the board is reused as the site's
+The logo is the real artwork cut from the clinic signboard (`public/img/logo-*`,
+`mark-*`), and the brand red `#c81a21` and blue `#1366aa` are pixel-sampled
+from the board's flat fields, so the site and the board outside the chamber
+read as the same practice. The ECG trace that runs across the board is reused as the site's
 connective element — it divides sections and draws itself on scroll
 ([`src/components/Ecg.tsx`](src/components/Ecg.tsx)).
 
 Type is Fraunces (headings) + Inter Tight (body) + Noto Sans Bengali.
 
-All three pages pass WCAG 2.1 AA contrast; small text in brand red uses the
-darker `--red-text` token, since `--red` falls below 4.5:1 on the paper
-background.
+Verified in both languages at 360, 375, 390, 412, 768, 820, 1024 and 1440px
+wide: WCAG 2.1 AA contrast, no horizontal overflow, 44px touch targets, and
+the WhatsApp booking button on the first screen. The floating WhatsApp button
+appears only when the page's own booking button is off screen.
 
 ## Commands
 
@@ -70,5 +75,6 @@ images, then publishes `site/dist`.
 
 ## Images
 
-`public/img/` holds the doctor's photos, background-removed and exported as
-responsive WebP. They are generated assets — the originals are not in the repo.
+`public/img/` holds the doctor's photos (background-removed, responsive WebP)
+and the signboard logo (transparent PNG). They are generated assets — the
+originals are not in the repo.

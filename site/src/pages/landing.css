@@ -29,20 +29,6 @@
   pointer-events: none;
 }
 
-.hero-ecg {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: clamp(1rem, 6vw, 4rem);
-  color: var(--blue);
-  opacity: 0.5;
-  pointer-events: none;
-}
-
-.hero-ecg svg {
-  width: 100%;
-  height: clamp(44px, 7vw, 76px);
-}
 
 .hero-in {
   position: relative;
@@ -105,12 +91,23 @@
 .hero-h {
   font-size: var(--step-5);
   letter-spacing: -0.03em;
+  /* Let the line break where the words allow rather than at hard <br>s: the
+     Bengali headline is a different length from the English one. */
+  text-wrap: balance;
 }
 
 .hero-h em {
   font-style: italic;
   color: var(--red);
   font-variation-settings: 'SOFT' 40, 'WONK' 1;
+}
+
+/* Second half of the headline, set a step down so the first line leads. */
+.hero-h-sub {
+  display: block;
+  font-size: 0.72em;
+  color: var(--ink-soft);
+  margin-top: 0.12em;
 }
 
 .hero-lede {
@@ -211,21 +208,52 @@
   font-size: 0.82rem;
 }
 
-@media (max-width: 900px) {
+/* ── Tablet: keep the two-column hero, shrink it ─────────────────────── */
+@media (max-width: 1024px) and (min-width: 721px) {
+  .hero {
+    padding-block: 2rem 3rem;
+  }
+
+  .hero-in {
+    grid-template-columns: 1.3fr 0.7fr;
+    gap: 2rem;
+  }
+
+  .hero-figure {
+    width: min(100%, 300px);
+  }
+
+  .hero-photo {
+    border-radius: 140px 140px 20px 20px;
+  }
+
+  .hero-card {
+    right: -0.25rem;
+    bottom: 0.75rem;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.72rem;
+  }
+
+  .hero-facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── Phone: one column, booking button above the fold ────────────────── */
+@media (max-width: 720px) {
   /* Most patients arrive on a phone, so the booking buttons must be reachable
-     without scrolling: the portrait leads but is kept small, the hero padding
-     and headline tighten, and the status pill moves below the fold-critical
-     block. Measured target is .hero-actions sitting inside the first screen. */
+     without scrolling: the portrait and name sit side by side as a compact
+     credential strip instead of a block that alone eats half the screen.
+     Measured target is .hero-actions inside the first viewport. */
   .hero {
     padding-block: 1.25rem 2rem;
   }
 
   .hero-in {
+    grid-template-columns: 1fr;
     gap: 1.1rem;
   }
 
-  /* The portrait and the name card sit side by side as a compact credential
-     strip, instead of a full-width block that alone eats half the screen. */
   .hero-figure {
     order: -1;
     width: 100%;
@@ -240,8 +268,16 @@
     flex: none;
   }
 
+  .hero-photo::after {
+    display: none;
+  }
+
   .hero-h {
-    font-size: clamp(2.3rem, 10.5vw, 3.1rem);
+    font-size: clamp(2.2rem, 9.5vw, 3rem);
+  }
+
+  .hero-h-sub {
+    font-size: 0.66em;
   }
 
   .hero-status {
@@ -260,8 +296,10 @@
   }
 
   .hero-facts {
+    grid-template-columns: repeat(2, 1fr);
     margin-top: 1.9rem;
     padding-top: 1.4rem;
+    gap: 1rem 1.2rem;
   }
 
   /* The floating name card overlaps the portrait badly at this size. */
@@ -643,18 +681,18 @@
 
 .chamber-hours {
   font-size: var(--step--1);
-  color: var(--ink-faint);
-  margin-top: 0.7rem;
+  color: var(--ink-soft);
+  margin-top: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
-/* Unfilled placeholder — visibly marked so it cannot ship unnoticed. */
-.chamber-hours.is-todo {
-  color: #92400e;
-  background: #fef3c7;
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border-radius: 5px;
-  font-size: 0.78rem;
+/* Days carry more weight than the time: which days the chamber opens is what
+   a patient actually has to plan around. */
+.chamber-days {
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .chamber-links {
@@ -675,4 +713,99 @@
 
 .chamber-links a:hover {
   border-bottom-color: currentColor;
+}
+
+/* ── Tablet & phone: section grids ───────────────────────────────────── */
+
+/* Conditions: 5 across on desktop is right, 3 crowds a portrait tablet. */
+@media (max-width: 1024px) {
+  .conditions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.8rem 1.6rem;
+  }
+
+  .chambers {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .consult-cta {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .conditions {
+    grid-template-columns: 1fr;
+  }
+
+  .steps,
+  .chambers {
+    grid-template-columns: 1fr;
+  }
+
+  .condition {
+    padding: 1.4rem 1.25rem;
+  }
+
+  .hero-facts {
+    gap: 0.9rem 1rem;
+  }
+
+  /* Full-width buttons read as the primary action on a narrow screen. */
+  .hero-actions .btn,
+  .consult-cta .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}
+
+/* The FAB overlaps the last section's content on short screens. */
+@media (max-width: 720px) {
+  .section:last-of-type {
+    padding-bottom: calc(var(--section-y) + 3.5rem);
+  }
+}
+
+/* Short phones (small Androids, ~360x740): tighten the hero further so the
+   booking button still lands on the first screen. */
+@media (max-width: 720px) and (max-height: 780px) {
+  .hero {
+    padding-top: 0.75rem;
+  }
+
+  .hero-photo {
+    width: 92px;
+  }
+
+  .hero-status {
+    display: none;
+  }
+
+  .hero-h {
+    font-size: clamp(1.9rem, 8.6vw, 2.5rem);
+  }
+
+  .hero-lede {
+    margin-top: 0.7rem;
+    font-size: 0.95rem;
+  }
+
+  .hero-actions {
+    margin-top: 1rem;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 700px) {
+  .hero-photo {
+    width: 80px;
+  }
+
+  .hero-h {
+    font-size: clamp(1.7rem, 7.8vw, 2.2rem);
+  }
 }

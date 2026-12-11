@@ -1,12 +1,16 @@
 import { Reveal } from '../components/Reveal';
 import { EcgDivider } from '../components/Ecg';
-import { clinic, whatsappLink, mapsLink, isPlaceholder } from '../data/clinic';
-import { principles } from '../data/content';
+import { clinic, whatsappLink, mapsLink } from '../data/clinic';
+import { principles } from '../i18n/content';
+import { useLang } from '../i18n/LangContext';
 import './profile.css';
 
 const BASE = import.meta.env.BASE_URL;
 
 export default function Profile() {
+  const { t, tr, lang } = useLang();
+  const bn = lang === 'bn';
+
   return (
     <>
       <section className="prof-hero">
@@ -15,47 +19,41 @@ export default function Profile() {
             <img
               src={`${BASE}img/doctor-portrait-560.webp`}
               srcSet={`${BASE}img/doctor-portrait-560.webp 560w, ${BASE}img/doctor-portrait-900.webp 900w`}
-              sizes="(max-width: 820px) 80vw, 420px"
-              alt={`Portrait of ${clinic.doctor.name}`}
+              sizes="(max-width: 820px) 62vw, 400px"
+              alt={`${clinic.doctor.name}, ${clinic.doctor.title}`}
               width={560}
-              height={700}
+              height={1016}
             />
           </Reveal>
 
           <div className="prof-intro">
             <Reveal>
-              <p className="eyebrow">The doctor</p>
-              <h1 className="prof-name">{clinic.doctor.name}</h1>
+              <p className="eyebrow">{t('theDoctor')}</p>
+              <h1 className="prof-name">{bn ? clinic.doctor.nameBengali : clinic.doctor.name}</h1>
               <p className="bengali prof-bn">{clinic.nameBengali}</p>
             </Reveal>
 
-            <Reveal delay={90}>
+            <Reveal delay={90} className="prof-creds-wrap">
               <dl className="prof-creds">
                 <div>
-                  <dt>Qualification</dt>
+                  <dt>{t('qualification')}</dt>
                   <dd>{clinic.doctor.qualification}</dd>
                 </div>
                 <div>
-                  <dt>Designation</dt>
-                  <dd>{clinic.doctor.title}</dd>
+                  <dt>{t('designation')}</dt>
+                  <dd>{bn ? clinic.doctor.titleBengali : clinic.doctor.title}</dd>
                 </div>
                 <div>
-                  <dt>Registration</dt>
-                  <dd className={isPlaceholder(clinic.doctor.registrationNo) ? 'is-todo' : ''}>
-                    {clinic.doctor.registrationNo}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Languages</dt>
-                  <dd>{clinic.languages.join(' · ')}</dd>
+                  <dt>{t('languagesLabel')}</dt>
+                  <dd>{(bn ? clinic.languagesBengali : clinic.languages).join(' · ')}</dd>
                 </div>
               </dl>
             </Reveal>
 
-            <Reveal delay={170}>
+            <Reveal delay={170} className="prof-actions-wrap">
               <div className="prof-actions">
                 <a className="btn" href={whatsappLink()} target="_blank" rel="noopener noreferrer">
-                  Book a consultation
+                  {t('bookConsultation')}
                 </a>
                 <a className="btn btn-ghost" href={`tel:+${clinic.phoneIntl}`}>
                   {clinic.phoneDisplay}
@@ -73,42 +71,27 @@ export default function Profile() {
       <section className="section">
         <div className="wrap prof-body">
           <Reveal className="prof-body-head">
-            <h2 className="prof-h2">A practice built on listening</h2>
+            <h2 className="prof-h2">{t('profileTitle')}</h2>
           </Reveal>
 
           <div>
             <Reveal delay={70}>
-              <p className="lede">
-                {clinic.doctor.name} holds a Bachelor of Homoeopathic Medicine and Surgery from The
-                West Bengal University of Health Sciences, Kolkata, and practises at two chambers in
-                the city — at Akra and at Khidirpur — alongside online consultations for patients
-                elsewhere in India.
-              </p>
+              <p className="lede">{t('profileP1')}</p>
             </Reveal>
 
             <Reveal delay={140}>
-              <p className="prof-p">
-                Classical homeopathy treats the patient, not the label on the report. That is why
-                a first consultation here is unhurried: the history, the pattern of the complaint,
-                what makes it better or worse, sleep, appetite and temperament all shape the
-                prescription. Two people with the same diagnosis may well need different medicines.
-              </p>
+              <p className="prof-p">{t('profileP2')}</p>
             </Reveal>
 
             <Reveal delay={200}>
-              <p className="prof-p">
-                The practice is deliberately honest about what homeopathy is: supportive,
-                individualised care that aims to work with the body&rsquo;s own balance. Ongoing
-                treatment from another doctor is never stopped on our say-so — bring your reports
-                and current prescriptions, and they will be taken into account.
-              </p>
+              <p className="prof-p">{t('profileP3')}</p>
             </Reveal>
 
             <ul className="principles prof-principles">
               {principles.map((p, i) => (
-                <Reveal as="li" key={p} delay={240 + i * 60}>
+                <Reveal as="li" key={p.en} delay={240 + i * 60}>
                   <span className="principles-n">{String(i + 1).padStart(2, '0')}</span>
-                  {p}
+                  {tr(p)}
                 </Reveal>
               ))}
             </ul>
@@ -119,20 +102,21 @@ export default function Profile() {
       <section className="section prof-where">
         <div className="wrap">
           <Reveal>
-            <p className="eyebrow">Where to find the doctor</p>
-            <h2 className="prof-h2">Chambers</h2>
+            <p className="eyebrow">{t('whereToFind')}</p>
+            <h2 className="prof-h2">{t('chambersWord')}</h2>
           </Reveal>
 
           <div className="prof-chambers">
             {clinic.chambers.map((ch, i) => (
               <Reveal key={ch.id} delay={i * 100} className="prof-chamber">
-                <h3>{ch.name}</h3>
-                <p>{ch.address}</p>
-                <p className={`prof-hours${isPlaceholder(ch.hours) ? ' is-todo' : ''}`}>
-                  {ch.hours}
+                <h3>{bn ? ch.nameBengali : ch.name}</h3>
+                <p>{bn ? ch.addressBengali : ch.address}</p>
+                <p className="prof-hours">
+                  <span className="chamber-days">{bn ? ch.daysBengali : ch.days}</span>
+                  {bn ? ch.timeBengali : ch.time}
                 </p>
                 <a href={mapsLink(ch.mapQuery)} target="_blank" rel="noopener noreferrer">
-                  Directions
+                  {t('directions')}
                 </a>
               </Reveal>
             ))}

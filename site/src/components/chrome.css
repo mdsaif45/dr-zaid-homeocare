@@ -1,20 +1,43 @@
-/* Header and footer. */
+/*
+ * Header, footer, language toggle and the WhatsApp FAB.
+ *
+ * Breakpoints used across the site:
+ *   > 1024px  desktop   full nav inline
+ *   640–1024  tablet    burger menu, two-column grids
+ *   < 640px   phone     burger menu, single column
+ * The nav collapses at 1024 rather than 800 because the Bengali labels plus
+ * the CTA overflow a portrait tablet otherwise.
+ */
 
 .hdr {
   position: sticky;
   top: 0;
   z-index: 50;
-  transition: background 0.3s, box-shadow 0.3s, border-color 0.3s;
+  transition: border-color 0.3s;
   border-bottom: 1px solid transparent;
-  /* Opaque once scrolled (.is-solid). Content passing underneath — the dark
-     blue consult panel especially — must not show through the gap above a
-     section heading, so the solid state is a real background, not a tint. */
-  background: transparent;
+}
+
+/* The frosted background lives on a pseudo-element, never on .hdr itself.
+   backdrop-filter (like transform or filter) makes an element the containing
+   block for its position:fixed descendants — on .hdr it shrank the full-screen
+   mobile menu to the 70px header strip as soon as the page was scrolled. */
+.hdr::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(250 247 242 / 0.88);
+  backdrop-filter: blur(12px) saturate(1.4);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.hdr.is-solid::before {
+  opacity: 1;
 }
 
 .hdr.is-solid {
-  background: rgb(250 247 242 / 0.86);
-  backdrop-filter: blur(12px) saturate(1.4);
   border-bottom-color: var(--rule);
 }
 
@@ -22,8 +45,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  padding-block: 0.85rem;
+  gap: 1rem;
+  padding-block: 0.8rem;
 }
 
 .hdr-logo {
@@ -31,10 +54,23 @@
   flex: none;
 }
 
+.hdr-logo img {
+  height: 40px;
+  width: auto;
+}
+
+@media (max-width: 420px) {
+  .hdr-logo img {
+    height: 30px;
+  }
+}
+
 .hdr-nav {
+  --nav-gap: clamp(0.9rem, 2vw, 1.9rem);
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2.4vw, 2.1rem);
+  gap: var(--nav-gap);
+  margin-left: auto;
 }
 
 .hdr-link {
@@ -75,15 +111,131 @@
   font-weight: 600;
 }
 
-.hdr-cta {
-  padding: 0.6rem 1.15rem;
-  font-size: var(--step--1);
+/* One primary CTA on screen at a time: the header button stays collapsed while
+   the page's own booking button is visible, then grows in (.show-cta, set by
+   usePrimaryCtaOffscreen). Animating grid-template-columns 0fr -> 1fr widens
+   the slot smoothly instead of snapping the nav sideways. */
+.hdr-cta-slot {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  /* Cancel the nav gap so a collapsed slot leaves no hole. */
+  margin-left: calc(-1 * var(--nav-gap));
+  transition: grid-template-columns 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
 }
+
+.show-cta .hdr-cta-slot {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-left: 0;
+}
+
+.hdr-cta-inner {
+  min-width: 0;
+  overflow: hidden;
+  /* Room for the button's shadow inside the clip. */
+  padding: 4px;
+  margin: -4px;
+}
+
+.hdr-cta {
+  height: 40px;
+  padding: 0 1.15rem;
+  font-size: var(--step--1);
+  white-space: nowrap;
+}
+
+/* No lift inside the header: it would be clipped by the slot. */
+.hdr-cta:hover {
+  transform: none;
+}
+
+.hdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+}
+
+/* The toggle lives inside the nav on desktop and beside the burger on
+   smaller screens; only one copy is ever visible. */
+.hdr-nav-lang {
+  display: none;
+}
+
+.hdr-lang-outer {
+  display: block;
+}
+
+/* ── Language toggle ─────────────────────────────────────────────────── */
+
+/* Two equal halves and one red thumb that slides between them. Swapping the
+   background between buttons (the old way) snapped; moving a single element
+   with transform is what reads as a smooth switch. */
+.lang {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  height: 40px;
+  padding: 3px;
+  background: var(--paper-warm);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  flex: none;
+  isolation: isolate;
+}
+
+.lang-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background: var(--red);
+  box-shadow: 0 2px 6px -2px rgb(200 26 33 / 0.55);
+  z-index: -1;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lang[data-active='bn'] .lang-thumb {
+  transform: translateX(100%);
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0 0.85rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.lang-btn[lang='bn'] {
+  font-family: var(--bengali);
+}
+
+.lang-btn:hover {
+  color: var(--ink);
+}
+
+.lang-btn.is-on,
+.lang-btn.is-on:hover {
+  color: #fff;
+}
+
+/* ── Burger ──────────────────────────────────────────────────────────── */
 
 .hdr-burger {
   display: none;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -97,7 +249,7 @@
 .hdr-burger span::after {
   content: '';
   position: absolute;
-  left: 9px;
+  left: 10px;
   width: 24px;
   height: 2px;
   background: var(--ink);
@@ -106,7 +258,7 @@
 }
 
 .hdr-burger span {
-  top: 20px;
+  top: 21px;
 }
 
 .hdr-burger span::before {
@@ -131,7 +283,9 @@
   opacity: 0;
 }
 
-@media (max-width: 800px) {
+/* ── Tablet and phone nav ────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
   .hdr-burger {
     display: block;
   }
@@ -142,11 +296,12 @@
     background: var(--paper);
     flex-direction: column;
     justify-content: center;
-    gap: 2rem;
-    font-size: var(--step-2);
+    gap: 1.9rem;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.28s;
+    /* Above the header itself so the overlay covers the logo row. */
+    z-index: 60;
   }
 
   .hdr-nav.is-open {
@@ -159,9 +314,42 @@
     font-family: var(--serif);
   }
 
+  /* Inside the menu the CTA is always present — the menu is its own screen. */
+  .hdr-cta-slot,
+  .show-cta .hdr-cta-slot {
+    grid-template-columns: 1fr;
+    opacity: 1;
+    margin-left: 0;
+  }
+
   .hdr-cta {
+    height: 52px;
     font-size: var(--step-0);
-    padding: 0.9rem 1.7rem;
+    padding: 0 1.8rem;
+  }
+
+  /* Inside the open overlay the toggle is a primary control, not a trim. */
+  .hdr-nav-lang {
+    display: block;
+  }
+
+  .hdr-nav-lang .lang {
+    height: 48px;
+  }
+
+  .hdr-nav-lang .lang-btn {
+    font-size: 0.95rem;
+    padding: 0 1.3rem;
+  }
+
+  .hdr-lang-outer {
+    display: none;
+  }
+
+  /* Keep the close button reachable above the overlay. */
+  .hdr-burger {
+    position: relative;
+    z-index: 70;
   }
 }
 
@@ -181,11 +369,32 @@
   border-bottom: 1px solid rgb(255 255 255 / 0.12);
 }
 
-@media (max-width: 760px) {
+/* Tablet: brand across the top, the two link columns side by side. */
+@media (max-width: 860px) {
   .ftr-top {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 2.2rem;
   }
+
+  .ftr-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .ftr-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The board's lockup is red-on-white; on the dark footer it gets the same white
+   panel it sits on outside the chamber, or the red text and grey shadow sink. */
+.ftr-plate {
+  display: inline-block;
+  background: #fff;
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 0.9rem;
 }
 
 .ftr-name {
@@ -198,14 +407,8 @@
 .ftr-sub {
   font-size: var(--step--1);
   color: var(--paper-deep);
-  opacity: 0.72;
+  opacity: 0.75;
   margin-top: 0.3rem;
-}
-
-.ftr-reg {
-  font-size: var(--step--1);
-  opacity: 0.5;
-  margin-top: 0.7rem;
 }
 
 .ftr-h {
@@ -215,7 +418,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #fff;
-  opacity: 0.55;
+  opacity: 0.6;
   margin: 0 0 1rem;
 }
 
@@ -230,8 +433,10 @@
   color: var(--paper-deep);
   text-decoration: none;
   font-size: var(--step--1);
-  opacity: 0.82;
+  opacity: 0.85;
   transition: opacity 0.18s, transform 0.18s;
+  /* Links sit in a tight column; keep them tappable on a phone. */
+  padding-block: 0.2rem;
 }
 
 .ftr-a:hover {
@@ -240,15 +445,63 @@
 }
 
 .ftr-disclaimer {
-  font-size: 0.8rem;
-  line-height: 1.6;
-  opacity: 0.55;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  opacity: 0.62;
   margin-top: 2rem;
   max-width: 78ch;
 }
 
 .ftr-legal {
-  font-size: 0.8rem;
-  opacity: 0.45;
+  font-size: 0.82rem;
+  opacity: 0.55;
   margin-top: 1.4rem;
+}
+
+/* ── Floating WhatsApp button ────────────────────────────────────────── */
+
+.fab {
+  /* Hidden until the hero's own WhatsApp button has scrolled away, so the two
+     never sit on top of each other (see WhatsAppFab). */
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 12px;
+  transition: opacity 0.25s, translate 0.25s, transform 0.22s cubic-bezier(0.2, 0.8, 0.3, 1);
+  position: fixed;
+  right: clamp(0.9rem, 3vw, 1.6rem);
+  bottom: clamp(0.9rem, 3vw, 1.6rem);
+  z-index: 45;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 28px -8px rgb(37 211 102 / 0.65);
+}
+
+.fab.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  translate: 0 0;
+}
+
+.fab:hover {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab:hover {
+    transform: none;
+  }
+}
+
+/* Desktop gets the header button when the hero one scrolls away, so the
+   floating button would be a second copy there. */
+@media (min-width: 1025px) {
+  .fab {
+    display: none;
+  }
 }

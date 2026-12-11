@@ -19,14 +19,14 @@
 }
 
 :root {
-  /* ── Brand, sampled from the signboard ─────────────────────────────── */
-  --red: #d62027;
+  /* ── Brand, pixel-sampled from the signboard's flat red and blue fields ── */
+  --red: #c81a21;
   /* Darker red reserved for small text on paper, where --red is below AA. */
   --red-text: #b81a20;
-  --red-deep: #a8161c;
+  --red-deep: #a3141a;
   --red-tint: #fdeced;
-  --blue: #125ca8;
-  --blue-deep: #0b3f76;
+  --blue: #1366aa;
+  --blue-deep: #0d4a80;
   --blue-tint: #e8f0f9;
 
   /* ── Paper & ink ───────────────────────────────────────────────────── */
@@ -117,6 +117,7 @@ a {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -291,4 +292,58 @@ img {
 
 .skip-link:focus-visible {
   translate: -50% 0;
+}
+
+/* ── Bengali ─────────────────────────────────────────────────────────── */
+
+/* Bengali conjuncts and matras need more vertical room than Latin, and
+   Fraunces has no Bengali coverage — so headings switch to the Bengali face
+   and every block gets looser leading when the page is in Bengali. */
+html[lang='bn'] body {
+  font-family: var(--bengali);
+  line-height: 1.85;
+}
+
+html[lang='bn'] h1,
+html[lang='bn'] h2,
+html[lang='bn'] h3 {
+  font-family: var(--bengali);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+
+/* Fraunces' italic display is Latin-only; in Bengali mark emphasis with
+   colour alone rather than a synthesised slant. */
+html[lang='bn'] em {
+  font-style: normal;
+}
+
+html[lang='bn'] .eyebrow {
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+/* Bengali runs longer than English for the same sentence. */
+html[lang='bn'] .h-xl,
+html[lang='bn'] .hero-h {
+  max-width: 22ch;
+}
+
+/* ── Touch targets ───────────────────────────────────────────────────── */
+
+/* Inline text links (Directions, Call, "More about the doctor") are only as
+   tall as their line on a phone — about 22px. Pad them out to a 44px hit area
+   without changing how they look. */
+@media (pointer: coarse), (max-width: 1024px) {
+  .arrow-link,
+  .chamber-links a,
+  .prof-chamber a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    /* Short words like "Call" are narrower than a fingertip. */
+    min-width: 44px;
+  }
 }

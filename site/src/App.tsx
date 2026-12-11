@@ -1,6 +1,7 @@
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { Header, Footer } from './components/Chrome';
+import { Header, Footer, WhatsAppFab } from './components/Chrome';
+import { LangProvider, useLang } from './i18n/LangContext';
 import Landing from './pages/Landing';
 import Profile from './pages/Profile';
 import Consult from './pages/Consult';
@@ -18,12 +19,13 @@ function ScrollToTop() {
   return null;
 }
 
-export default function App() {
+function Shell() {
+  const { t } = useLang();
   return (
-    <HashRouter>
+    <>
       <ScrollToTop />
       <a className="skip-link" href="#main">
-        Skip to content
+        {t('skipToContent')}
       </a>
       <Header />
       <main id="main">
@@ -35,6 +37,17 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
-    </HashRouter>
+      <WhatsAppFab />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <LangProvider>
+      <HashRouter>
+        <Shell />
+      </HashRouter>
+    </LangProvider>
   );
 }

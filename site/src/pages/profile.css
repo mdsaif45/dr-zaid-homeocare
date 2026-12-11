@@ -18,12 +18,20 @@
   }
 }
 
+.prof-portrait {
+  justify-self: center;
+  width: min(100%, 400px);
+  border-radius: 200px 200px 22px 22px;
+  background: linear-gradient(170deg, #fff, var(--blue-tint) 70%);
+  overflow: hidden;
+  /* Shadow on the arch, not the photo: a box-shadow on a transparent cut-out
+     draws a rectangle around empty pixels. */
+  box-shadow: 0 30px 60px -34px rgb(13 74 128 / 0.5);
+}
+
 .prof-portrait img {
   width: 100%;
-  border-radius: 18px;
-  /* Duotone-ish warmth so the snapshot sits with the palette. */
-  filter: saturate(0.94) contrast(1.04);
-  box-shadow: 0 30px 60px -30px rgb(11 63 118 / 0.55);
+  padding-top: 1.5rem;
 }
 
 .prof-name {
@@ -162,4 +170,87 @@
 
 .prof-chamber a:hover {
   border-bottom-color: currentColor;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
+@media (max-width: 1024px) and (min-width: 821px) {
+  .prof-hero-in {
+    grid-template-columns: 0.72fr 1.28fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .prof-hero-in {
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+
+  /* Portrait leads but stays small, so the name and booking buttons are
+     visible without scrolling. */
+  .prof-portrait {
+    width: min(58%, 250px);
+  }
+
+  .prof-name {
+    font-size: var(--step-3);
+  }
+
+  .prof-creds {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .prof-chambers {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phone and portrait tablet: booking buttons come before the credentials
+   list, so the first screen holds photo, name and the way to book. Visual
+   order only; the source order (and so the reading order) is unchanged. */
+@media (max-width: 820px) {
+  .prof-intro {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .prof-actions-wrap {
+    order: 1;
+  }
+
+  .prof-creds-wrap {
+    order: 2;
+  }
+
+  .prof-actions {
+    margin-top: 1.2rem;
+  }
+
+  .prof-hero {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .prof-creds {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .prof-actions .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .prof-portrait {
+    width: min(44%, 170px);
+  }
+}
+
+/* Chamber hours share the landing page's day/time split. */
+.prof-hours {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  color: var(--ink-soft);
 }
